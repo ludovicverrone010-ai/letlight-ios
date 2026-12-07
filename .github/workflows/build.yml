@@ -1,0 +1,28 @@
+name: Build Letlight
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      # Test build for the simulator: checks that the code compiles.
+      # Signing for the iPhone and TestFlight comes once the Apple account is ready.
+      - name: Build
+        run: |
+          xcodebuild build -quiet \
+            -project Letlight.xcodeproj \
+            -scheme Letlight \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
