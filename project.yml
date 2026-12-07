@@ -1,0 +1,85 @@
+# Letlight iOS project. Generate the Xcode project on a Mac with:  xcodegen
+name: Letlight
+options:
+  bundleIdPrefix: com.letlightapp
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  Letlight:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: App
+      - path: Shared
+      - path: Web
+        type: folder
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Letlight
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/Letlight.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.letlightapp.letlight
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: LetlightMonitor
+      - target: LetlightShield
+
+  # Ends the pause when the timer runs out, even when Letlight is closed.
+  LetlightMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Monitor
+      - path: Shared
+    info:
+      path: Monitor/Info.plist
+      properties:
+        CFBundleDisplayName: Letlight Monitor
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).LetlightMonitor
+    entitlements:
+      path: Monitor/Monitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.letlightapp.letlight.monitor
+
+  # The calm screen you see when you open a paused app.
+  LetlightShield:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Shield
+    info:
+      path: Shield/Info.plist
+      properties:
+        CFBundleDisplayName: Letlight Shield
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: Shield/Shield.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.letlightapp.letlight.shield
